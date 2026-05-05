@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartStock AI — Intelligent Inventory & Retail Management</title>
+  <meta name="description" content="Production-ready AI-powered inventory management platform for modern businesses." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="initial-load">
+  <!-- Onboarding / Login Overlay -->
+  <div class="onboarding-overlay" id="onboardingOverlay">
+    <div class="onboarding-card">
+      <!-- Login -->
+      <div id="loginStep" style="display:none">
+        <div class="onboarding-header">
+          <div class="brand-icon">S</div>
+          <h1>Welcome Back</h1>
+          <p>Login to your SmartStock dashboard</p>
+        </div>
+        <div class="onboarding-body">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="admin@example.com" />
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:20px;">
+            <input type="checkbox" id="rememberMe" checked style="width:16px; height:16px; cursor:pointer;" />
+            <label for="rememberMe" style="font-size:0.85rem; cursor:pointer; color:var(--text-muted)">Remember my email</label>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:14px;" onclick="handleLogin()">
+            Login
+          </button>
+          <div style="text-align:center;margin-top:20px;font-size:0.9rem;">
+            New business? <a href="#" onclick="toggleAuthMode('signup')" style="color:var(--primary)">Get Started</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signup Step 1 -->
+      <div id="obStep1">
+        <div class="onboarding-header">
+          <div class="brand-icon">S</div>
+          <h1>Create Account</h1>
+          <p>Step 1: Business Profile</p>
+        </div>
+        <div class="onboarding-body">
+          <div class="form-group">
+            <label>Business / Store Name *</label>
+            <input type="text" id="obBusinessName" placeholder="e.g. Nexus Retail" />
+          </div>
+          <div class="form-group">
+            <label>Admin Full Name *</label>
+            <input type="text" id="obAdminName" placeholder="e.g. John Doe" />
+          </div>
+          <div class="form-group">
+            <label>Admin Email *</label>
+            <input type="email" id="obAdminEmail" placeholder="admin@nexus.com" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+                <label>Business Category</label>
+                <select id="obCategory">
+                  <option>General Retail</option>
+                  <option>Electronics</option>
+                  <option>Pharmacy</option>
+                  <option>Fashion & Apparel</option>
+                  <option>Food & Grocery</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select id="obRole">
+                    <option>Admin</option>
+                    <option>Manager</option>
+                    <option>Staff</option>
+                </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:14px;" onclick="goToStep2()">
+            Continue
+          </button>
+          <div style="text-align:center;margin-top:20px;font-size:0.9rem;">
+            Already have an account? <a href="#" onclick="toggleAuthMode('login')" style="color:var(--primary)">Login</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verification -->
+      <div id="verifyStep" style="display:none">
+        <div class="onboarding-header">
+          <h1>Verify Email</h1>
+          <p id="verifyMsg">Code sent to your email.</p>
+        </div>
+        <div class="onboarding-body">
+          <div class="form-group">
+            <label>Enter 6-Digit Code</label>
+            <input type="text" id="authCode" placeholder="000000" maxlength="6" style="text-align:center;font-size:1.5rem;letter-spacing:10px;" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:14px;" onclick="handleVerifyCode()">
+            Verify & Continue
+          </button>
+          <div style="text-align:center;margin-top:20px;font-size:0.9rem;">
+            Didn't get it? <a href="#" onclick="resendCode()" style="color:var(--primary)">Resend</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signup Step 2: Products -->
+      <div id="obStep2" style="display:none">
+        <div class="onboarding-header">
+          <h1>Initial Inventory</h1>
+          <p>Step 2: Add your first products</p>
+        </div>
+        <div class="onboarding-body">
+          <div class="form-row">
+            <div class="form-group"><label>Product Name</label><input type="text" id="obPName" /></div>
+            <div class="form-group"><label>SKU</label><input type="text" id="obPSKU" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Price (₹)</label><input type="number" id="obPPrice" /></div>
+            <div class="form-group"><label>Stock</label><input type="number" id="obPStock" /></div>
+          </div>
+          <button class="btn btn-outline btn-sm" style="width:100%;margin-bottom:15px;" onclick="addObProduct()">+ Add Product</button>
+          <div class="ob-product-list" id="obProductList"></div>
+          <div style="display:flex;gap:10px;margin-top:20px;">
+            <button class="btn btn-outline" style="flex:1" onclick="backToStep1()">Back</button>
+            <button class="btn btn-primary" style="flex:2;" onclick="goToStep3()">Review Setup</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signup Step 3: Review -->
+      <div id="obStep3" style="display:none">
+        <div class="onboarding-header">
+          <h1>Final Review</h1>
+          <p>Step 3: Confirm your details</p>
+        </div>
+        <div class="onboarding-body">
+          <div class="summary-section">
+            <h3>Business Details</h3>
+            <div id="summaryBusiness" class="summary-grid"></div>
+          </div>
+          <div class="summary-section">
+            <h3>Initial Stock</h3>
+            <div id="summaryProducts" class="ob-product-list"></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:20px;">
+            <button class="btn btn-outline" style="flex:1" onclick="backToStep2()">Edit</button>
+            <button class="btn btn-primary" style="flex:2;" onclick="finishOnboarding()">Start Using SmartStock</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">S</div>
+      <span class="brand-name" id="brandName">SmartStock AI</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" data-page="products" onclick="navigate('products',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Inventory
+      </a>
+      <a class="nav-item" data-page="sales" onclick="navigate('sales',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Sales Tracking
+      </a>
+
+      <div class="nav-section">Intelligence</div>
+      <a class="nav-item" data-page="quotation" onclick="navigate('quotation',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        AI Quote Analyzer
+      </a>
+      <a class="nav-item" data-page="prediction" onclick="navigate('prediction',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Demand Forecast
+      </a>
+      <a class="nav-item" data-page="anomaly" onclick="navigate('anomaly',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Anomaly Detect
+      </a>
+
+      <div class="nav-section">Business</div>
+      <a class="nav-item" data-page="suppliers" onclick="navigate('suppliers',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Suppliers
+      </a>
+      <a class="nav-item" data-page="reports" onclick="navigate('reports',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </a>
+      <a class="nav-item" data-page="profile" onclick="navigate('profile',this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a>
+      <a class="nav-item" onclick="openHelpModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Help & Support
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="ai-badge">
+        <span class="ai-dot"></span>
+        Smart Engine Active
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 class="page-title" id="pageTitle">Executive Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search products..." id="globalSearch" oninput="handleGlobalSearch(this.value)" />
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">☀️</button>
+        <div class="notification-btn" onclick="showNotifications()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-badge" id="notifBadge">0</span>
+        </div>
+        <div class="user-avatar" id="userAvatar" onclick="toggleProfile()">AD</div>
+      </div>
+    </header>
+
+    <div class="page-container">
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card primary">
+            <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+            <div class="stat-info">
+              <div class="stat-value" id="totalProducts">0</div>
+              <div class="stat-label">Total SKUs</div>
+              <div class="stat-change positive">+4% active</div>
+            </div>
+          </div>
+          <div class="stat-card accent">
+            <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+            <div class="stat-info">
+              <div class="stat-value" id="totalRevenue">₹0</div>
+              <div class="stat-label">Monthly Revenue</div>
+              <div class="stat-change positive">+12.5% trend</div>
+            </div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div class="stat-info">
+              <div class="stat-value" id="lowStockCount">0</div>
+              <div class="stat-label">Low Stock Alerts</div>
+              <div class="stat-change negative">Critical attention</div>
+            </div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+            <div class="stat-info">
+              <div class="stat-value" id="totalValue">₹0</div>
+              <div class="stat-label">Inventory Value</div>
+              <div class="stat-change neutral">Working capital</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid-3">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2>Inventory Health Score</h2>
+              <span class="badge badge-ai">AI Analysis</span>
+            </div>
+            <div id="healthScore" class="health-ring"></div>
+            <div style="margin-top: 20px; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+                Score based on stock levels, turnover, and prediction accuracy.
+            </div>
+          </div>
+          <div class="card chart-card" style="grid-column: span 2;">
+            <div class="card-header">
+              <h2>Stock Movement Trends</h2>
+              <select onchange="updateChart(this.value)">
+                <option value="6">Last 6 Months</option>
+                <option value="12">Last 12 Months</option>
+              </select>
+            </div>
+            <canvas id="stockChart"></canvas>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header"><h2>Smart AI Alerts</h2><span class="badge badge-ai">Live</span></div>
+            <div class="ai-alerts" id="aiAlerts"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Demand Forecasting</h2><span class="badge badge-ai">Next 30 Days</span></div>
+            <div class="prediction-list" id="dashPredictionList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Critical Low Stock Items</h2><button class="btn btn-sm btn-outline" onclick="navigate('products')">View All</button></div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Min</th><th>Status</th></tr></thead>
+                    <tbody id="lowStockBody"></tbody>
+                </table>
+            </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="page" id="page-products">
+        <div class="page-actions">
+          <div class="filters">
+            <select id="categoryFilter" onchange="filterProducts()">
+              <option value="">All Categories</option>
+              <option>Electronics</option>
+              <option>Clothing</option>
+              <option>Food</option>
+              <option>Stationery</option>
+              <option>Hardware</option>
+              <option>Cosmetics</option>
+            </select>
+            <select id="stockFilter" onchange="filterProducts()">
+              <option value="">Stock Status</option>
+              <option value="low">Low Stock</option>
+              <option value="ok">In Stock</option>
+              <option value="out">Out of Stock</option>
+              <option value="dead">Dead Stock (AI)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-outline" onclick="importProductsCSV()">Import CSV</button>
+            <button class="btn btn-outline" onclick="exportProductsCSV()">Export CSV</button>
+            <button class="btn btn-primary" onclick="openProductModal()">+ Add SKU</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Price</th><th>Cost</th><th>Stock</th><th>Min</th><th>Supplier</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SALES -->
+      <div class="page" id="page-sales">
+        <div class="stats-grid">
+            <div class="stat-card primary"><div class="stat-info"><div class="stat-value" id="salesTotalRev">₹0</div><div class="stat-label">Total Sales</div></div></div>
+            <div class="stat-card success"><div class="stat-info"><div class="stat-value" id="salesCompleted">0</div><div class="stat-label">Completed</div></div></div>
+            <div class="stat-card warning"><div class="stat-info"><div class="stat-value" id="salesPending">0</div><div class="stat-label">Pending Orders</div></div></div>
+            <div class="stat-card accent"><div class="stat-info"><div class="stat-value" id="salesAvgOrder">₹0</div><div class="stat-label">Avg Order Value</div></div></div>
+        </div>
+        <div class="dashboard-grid">
+            <div class="card chart-card">
+                <div class="card-header"><h2>Revenue Growth</h2></div>
+                <canvas id="salesChart"></canvas>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2>Quick Sale</h2></div>
+                <button class="btn btn-primary" style="width:100%; height:100px; font-size:1.2rem;" onclick="openSaleModal()">Create New Sales Order</button>
+                <div style="margin-top:20px; font-size:0.8rem; color:var(--text-muted);">
+                    Real-time stock deduction and invoice generation enabled.
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h2>Order History</h2></div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead>
+                    <tbody id="salesBody"></tbody>
+                </table>
+            </div>
+        </div>
+      </div>
+
+      <!-- QUOTATION -->
+      <div class="page" id="page-quotation">
+        <div class="card prediction-insight" style="margin-bottom:24px;">
+            <div class="insight-icon">🤖</div>
+            <div class="insight-text">
+                <strong>AI Quotation Analyzer:</strong> Upload or enter supplier quotes to compare prices, detect overpricing, and find the best restocking deals.
+            </div>
+        </div>
+        <div class="quotation-layout">
+          <div class="card">
+            <div class="card-header"><h2>Supplier Price Analyzer</h2></div>
+            <div class="form-group">
+                <label>Analyze Stock For Product</label>
+                <select id="analyzerProduct" onchange="analyzeSupplierQuotations()">
+                    <option value="">Select a product...</option>
+                    <option>Wireless Keyboard</option>
+                    <option>Basmati Rice 5kg</option>
+                    <option>LED Monitor 24"</option>
+                </select>
+            </div>
+            <div id="analyzerResults"></div>
+            
+            <hr style="margin:30px 0; border:none; border-top:1px solid var(--border);" />
+            
+            <div class="card-header"><h2>Customer Quote Builder</h2></div>
+            <div class="form-row">
+                <div class="form-group"><label>Client Name</label><input type="text" id="clientName" /></div>
+                <div class="form-group"><label>Client Email</label><input type="email" id="clientEmail" /></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Validity (Days)</label><input type="number" id="quoteValidity" value="30" /></div>
+                <div class="form-group">
+                    <label>Add Product</label>
+                    <div class="product-search-bar">
+                        <input type="text" id="quoteProductSearch" placeholder="Search..." oninput="searchQuoteProducts(this.value)" />
+                        <div class="search-dropdown" id="quoteSearchDropdown"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="quote-items" id="quoteItems"></div>
+            <div class="quote-totals" id="quoteTotals" style="display:none">
+                <div class="total-row"><span>Subtotal</span><span id="quoteSubtotal">₹0</span></div>
+                <div class="total-row"><span>GST (18%)</span><span id="quoteGST">₹0</span></div>
+                <div class="total-row discount-row"><span>Discount (%)</span><input type="number" id="discountPct" value="0" oninput="recalcQuote()" /></div>
+                <div class="total-row grand-total"><span>Total</span><span id="quoteGrandTotal">₹0</span></div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="generateQuotation()">Generate Quotation</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Recent Quotations</h2></div>
+            <div class="quotation-list" id="quotationList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PREDICTION -->
+      <div class="page" id="page-prediction">
+        <div class="card">
+          <div class="prediction-filters">
+            <div class="form-group"><label>Period</label><select id="predPeriod" onchange="runPrediction()"><option value="monthly">Monthly</option><option value="seasonal">Seasonal</option><option value="quarterly">Quarterly</option></select></div>
+            <div class="form-group"><label>Category</label><select id="predCategory" onchange="runPrediction()"><option value="all">All</option><option>Electronics</option><option>Clothing</option><option>Food</option></select></div>
+            <div class="form-group"><label>Month</label><select id="predMonth" onchange="runPrediction()"><option value="0">January</option><option value="4" selected>May</option><option value="11">December</option></select></div>
+            <button class="btn btn-accent" onclick="runPrediction()">Refresh AI Model</button>
+          </div>
+        </div>
+        <div class="card prediction-insight" id="aiInsightBox">
+          <div class="insight-icon">🧠</div>
+          <div class="insight-text" id="aiInsightText">Analyzing trends...</div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card chart-card"><h2>Predicted Demand</h2><canvas id="predictionChart"></canvas></div>
+          <div class="card chart-card"><h2>Seasonal Analysis</h2><canvas id="seasonalChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Predicted</th><th>Gap</th><th>Action</th><th>Confidence</th></tr></thead>
+              <tbody id="predictionBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANOMALY -->
+      <div class="page" id="page-anomaly">
+        <div class="card">
+            <div class="card-header"><h2>AI Fraud & Anomaly Detection</h2><span class="badge badge-danger">Live Scan</span></div>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">
+                Our AI scans for negative stock, suspicious pricing, and unusual sales patterns in real-time.
+            </p>
+            <div id="anomalyContainer" style="display:flex; flex-direction:column; gap:16px;"></div>
+        </div>
+      </div>
+
+      <!-- SUPPLIERS -->
+      <div class="page" id="page-suppliers">
+        <div class="card">
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Rating</th><th>Orders</th><th>Avg Delivery</th><th>Category</th></tr></thead>
+                    <tbody id="suppliersBody"></tbody>
+                </table>
+            </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="stats-grid">
+            <div class="stat-card info"><div class="stat-info"><div class="stat-value" id="rTurnover">0 days</div><div class="stat-label">Turnover Rate</div></div></div>
+            <div class="stat-card success"><div class="stat-info"><div class="stat-value" id="rRevenue">₹0</div><div class="stat-label">Revenue Potential</div></div></div>
+            <div class="stat-card warning"><div class="stat-info"><div class="stat-value" id="rReorder">0</div><div class="stat-label">Reorder Needed</div></div></div>
+            <div class="stat-card accent"><div class="stat-info"><div class="stat-value" id="rEfficiency">0%</div><div class="stat-label">Stock Efficiency</div></div></div>
+        </div>
+        <div class="dashboard-grid">
+            <div class="card chart-card"><h2>Category Distribution</h2><canvas id="categoryChart"></canvas></div>
+            <div class="card chart-card"><h2>Stock Value by Category</h2><canvas id="valueChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h2>Inventory Report</h2><button class="btn btn-outline" onclick="exportReport()">Export CSV</button></div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Price</th><th>Value</th><th>Profit</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="reportBody"></tbody>
+                </table>
+            </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="page" id="page-profile">
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header"><h2>User Details</h2></div>
+                <div style="text-align:center; margin-bottom:30px;">
+                    <div class="user-avatar" id="pageProfileAvatar" style="width:100px; height:100px; font-size:2rem; margin:0 auto 15px;">AD</div>
+                    <h2 id="pageProfileName">Admin</h2>
+                    <p id="pageProfileStore" style="color:var(--text-muted)">SmartStock Store</p>
+                </div>
+                <div class="form-group"><label>Full Name</label><input type="text" id="profPageName" /></div>
+                <div class="form-group"><label>Email</label><input type="email" id="profPageEmail" readonly /></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Business Name</label><input type="text" id="profPageBusiness" /></div>
+                    <div class="form-group"><label>Category</label><input type="text" id="profPageCategory" readonly /></div>
+                </div>
+                <div class="form-group"><label>Role</label><input type="text" id="profPageRole" readonly /></div>
+                <button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="saveAdminProfileFromPage()">Save Changes</button>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2>Account Management</h2></div>
+                <div style="display:flex; flex-direction:column; gap:15px; margin-top:20px;">
+                    <button class="btn btn-outline" style="justify-content:center; padding:15px;" onclick="logoutUser()">Logout</button>
+                    <button class="btn btn-danger" style="justify-content:center; padding:15px;" onclick="deleteAccount()">Delete Account Permanently</button>
+                </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="productModal" onclick="closeModalOnOverlay(event)">
+    <div class="modal modal-lg">
+      <div class="modal-header"><h2 id="modalTitle">Product Details</h2><button class="modal-close" onclick="closeProductModal()">✕</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="editProductId" />
+        <div class="form-row-3">
+            <div class="form-group"><label>Name *</label><input type="text" id="pName" /></div>
+            <div class="form-group"><label>SKU *</label><input type="text" id="pSKU" /></div>
+            <div class="form-group"><label>Category *</label><select id="pCategory"><option>Electronics</option><option>Clothing</option><option>Food</option><option>Stationery</option><option>Hardware</option><option>Cosmetics</option></select></div>
+        </div>
+        <div class="form-row-3">
+            <div class="form-group"><label>Price (₹) *</label><input type="number" id="pPrice" /></div>
+            <div class="form-group"><label>Cost (₹) *</label><input type="number" id="pCostPrice" /></div>
+            <div class="form-group"><label>Unit</label><select id="pUnit"><option>pcs</option><option>kg</option><option>litre</option><option>pack</option></select></div>
+        </div>
+        <div class="form-row-3">
+            <div class="form-group"><label>Stock *</label><input type="number" id="pStock" /></div>
+            <div class="form-group"><label>Min Level *</label><input type="number" id="pMinLevel" /></div>
+            <div class="form-group"><label>Supplier</label><input type="text" id="pSupplier" /></div>
+        </div>
+        <div class="form-row-3">
+            <div class="form-group"><label>Expiry</label><input type="date" id="pExpiry" /></div>
+            <div class="form-group"><label>Batch</label><input type="text" id="pBatch" /></div>
+            <div class="form-group"><label>Barcode</label><input type="text" id="pBarcode" /></div>
+        </div>
+        <div class="form-group"><label>Description</label><textarea id="pDesc" rows="2"></textarea></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeProductModal()">Cancel</button><button class="btn btn-primary" onclick="saveProduct()">Save Product</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="saleModal" onclick="closeModalOnOverlay(event)">
+    <div class="modal modal-lg">
+        <div class="modal-header"><h2>New Sales Order</h2><button class="modal-close" onclick="document.getElementById('saleModal').classList.remove('active')">✕</button></div>
+        <div class="modal-body">
+            <div class="form-group"><label>Customer Name</label><input type="text" id="saleCustomer" /></div>
+            <div class="form-group">
+                <label>Add Product</label>
+                <div class="product-search-bar">
+                    <input type="text" id="saleProductSearch" placeholder="Search..." oninput="searchSaleProducts(this.value)" />
+                    <div class="search-dropdown" id="saleSearchDropdown"></div>
+                </div>
+            </div>
+            <div id="saleItemsContainer"></div>
+            <div style="margin-top:20px; text-align:right; font-size:1.2rem; font-weight:700; color:var(--accent);">Total: <span id="saleTotalDisplay">₹0</span></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline" onclick="document.getElementById('saleModal').classList.remove('active')">Cancel</button><button class="btn btn-accent" onclick="createSale()">Confirm & Pay</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="invoiceModal" onclick="closeModalOnOverlay(event)">
+    <div class="modal modal-lg"><div class="modal-header"><h2>Tax Invoice</h2><button class="modal-close" onclick="document.getElementById('invoiceModal').classList.remove('active')">✕</button></div><div class="modal-body" id="invoiceContent"></div><div class="modal-footer"><button class="btn btn-outline" onclick="document.getElementById('invoiceModal').classList.remove('active')">Close</button><button class="btn btn-primary" onclick="printInvoice()">Print Invoice</button></div></div>
+  </div>
+
+  <div class="modal-overlay" id="quotePreviewModal" onclick="closeModalOnOverlay(event)">
+    <div class="modal modal-lg"><div class="modal-header"><h2>Quotation</h2><button class="modal-close" onclick="document.getElementById('quotePreviewModal').classList.remove('active')">✕</button></div><div class="modal-body" id="quotePreviewContent"></div><div class="modal-footer"><button class="btn btn-outline" onclick="document.getElementById('quotePreviewModal').classList.remove('active')">Close</button><button class="btn btn-primary" onclick="printQuote()">Download PDF</button></div></div>
+  </div>
+  <div class="modal-overlay" id="helpModal" onclick="closeModalOnOverlay(event)">
+    <div class="modal">
+        <div class="modal-header"><h2>Help & Support</h2><button class="modal-close" onclick="document.getElementById('helpModal').classList.remove('active')">✕</button></div>
+        <div class="modal-body" style="text-align:center; padding:30px 20px;">
+            <div style="font-size:3rem; margin-bottom:20px;">📞</div>
+            <h3>Customer Care</h3>
+            <p style="color:var(--text-muted); margin-bottom:20px;">Need immediate assistance with your inventory?</p>
+            <div style="font-size:1.4rem; font-weight:700; color:var(--primary); margin-bottom:10px;">+91-1800-SMART-STK</div>
+            <p style="font-size:0.9rem;">Email: <a href="mailto:support@smartstock.ai" style="color:var(--accent)">support@smartstock.ai</a></p>
+            <div style="margin-top:30px; font-size:0.8rem; color:var(--text-muted);">Available 24/7 for our premium business partners.</div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" style="width:100%" onclick="document.getElementById('helpModal').classList.remove('active')">Got it</button></div>
+    </div>
+  </div>
+
+  <!-- Chatbot -->
+  <div class="chatbot-container">
+    <button class="chatbot-toggle" onclick="toggleChatbot()">🤖</button>
+    <div class="chatbot-panel" id="chatbotPanel">
+        <div class="chatbot-header"><h3><span>🤖</span> SmartStock Assistant</h3><button class="modal-close" onclick="toggleChatbot()">✕</button></div>
+        <div class="chatbot-messages" id="chatbotMessages"></div>
+        <form class="chatbot-input" onsubmit="handleChatSubmit(event)">
+            <input type="text" id="chatInput" placeholder="Ask me something..." autocomplete="off" />
+            <button type="submit">Send</button>
+        </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/sales.js"></script>
+  <script src="js/quotation.js"></script>
+  <script src="js/prediction.js"></script>
+  <script src="js/assistant.js"></script>
+  <script src="js/anomaly.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+        initTheme();
+        await checkOnboarding();
+        // Close dropdowns
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.product-search-bar')) {
+                document.getElementById('quoteSearchDropdown')?.classList.remove('open');
+                document.getElementById('saleSearchDropdown')?.classList.remove('open');
+            }
+        });
+    });
+  </script>
+</body>
+</html>

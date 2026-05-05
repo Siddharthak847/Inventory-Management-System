@@ -1,0 +1,75 @@
+:root {
+    /* Primary Color Palette - Refined HSL */
+    --primary: #7c6aff;
+    --primary-light: #a395ff;
+    --primary-dark: #5e4df0;
+    --primary-glow: rgba(124, 106, 255, 0.25);
+    
+    --accent: #00d4aa;
+    --accent-light: #33e0bb;
+    --accent-glow: rgba(0, 212, 170, 0.2);
+    
+    /* Backgrounds & Surfaces - Deep Nebula Theme */
+    --bg: #070914;
+    --bg-surface: #0f1122;
+    --bg-surface-2: #161a32;
+    --bg-surface-3: #1f2344;
+    
+    /* UI Elements */
+    --border: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --card: rgba(22, 26, 50, 0.6);
+    --card-hover: rgba(26, 32, 60, 0.8);
+    
+    /* Typography */
+    --text: #f0f2f8;
+    --text-secondary: #a1a9c3;
+    --text-muted: #6b7aa1;
+    
+    /* Semantic Colors */
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    
+    /* Effects & Shapes */
+    --sidebar-w: 260px;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-lg: 24px;
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Space Grotesk', sans-serif;
+    
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+    
+    --glass: blur(16px);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Gradient Presets */
+    --grad-primary: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    --grad-accent: linear-gradient(135deg, var(--accent), #00bfa5);
+    --grad-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+[data-theme="light"] {
+    --bg: #f5f7fb;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #f0f2f9;
+    --bg-surface-3: #e6e9f2;
+    
+    --border: rgba(0, 0, 0, 0.06);
+    --border-hover: rgba(0, 0, 0, 0.12);
+    --card: #ffffff;
+    --card-hover: #fcfdfe;
+    
+    --text: #1a1e2e;
+    --text-secondary: #4a5578;
+    --text-muted: #8a94b5;
+    
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.1);
+    
+    --grad-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 100%);
+}
